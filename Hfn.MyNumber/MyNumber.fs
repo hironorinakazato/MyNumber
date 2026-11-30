@@ -49,7 +49,7 @@ module MyNumber =
     /// Calculates the check digit for a My Number (Japanese Individual Number).
     /// </summary>
     /// <param name="myNumberWithoutCheckDigit">A string representing the My Number without the check digit.</param>
-    /// <returns>The calculated check digit as a single character string, or None if the input is invalid.</returns>
+    /// <returns>The calculated check digit (0-9) wrapped in Some, or None if the input is invalid.</returns>
     [<CompiledName("CalculateCheckDigit")>]
     let calculateCheckDigit (myNumberWithoutCheckDigit: string) =
         match validateWithoutCheckDigit myNumberWithoutCheckDigit with
