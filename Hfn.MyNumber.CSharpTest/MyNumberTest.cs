@@ -1,6 +1,6 @@
 ﻿namespace Hfn.MyNumber.CSharpTest
 {
-    using Hfn.Interoperation.Extensions;
+    using Hfn.Interop.Extensions;
 
     [TestClass]
     public class MyNumberTest

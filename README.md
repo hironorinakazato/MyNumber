@@ -43,7 +43,7 @@ let isValid = MyNumber.isValidCheckDigit "123456789018"
 
 ```csharp
 using Hfn;
-using Hfn.Interoperation.Extensions;
+using Hfn.Interop.Extensions;
 
 // Calculate check digit
 var checkDigit = MyNumberModule.CalculateCheckDigit("12345678901");
@@ -63,7 +63,7 @@ var isValid = MyNumberModule.IsValidCheckDigit("123456789018");
 The solution consists of four projects:
 
 1. **Hfn.MyNumber** - Core F# library implementing My Number validation logic
-2. **Hfn.Interoperation** - F# library providing C# interoperability extensions
+2. **Hfn.Interop** - F# library providing C# interoperability extensions
 3. **Hfn.MyNumber.FSharpTest** - F# test project using MSTest
 4. **Hfn.MyNumber.CSharpTest** - C# test project using MSTest
 
@@ -87,4 +87,4 @@ dotnet test --filter TestCategory=isValidCheckDigit
 
 ## Architecture
 
-The library uses Railway Oriented Programming (ROP) for validation, composing multiple validation functions (null check → length validation → character validation) to ensure data integrity. F# functions are exposed to C# using the `[<CompiledName>]` attribute, and the Hfn.Interoperation project provides extension methods for working with F# `option` types in C#.
+The library uses Railway Oriented Programming (ROP) for validation, composing multiple validation functions (null check → length validation → character validation) to ensure data integrity. F# functions are exposed to C# using the `[<CompiledName>]` attribute, and the Hfn.Interop project provides extension methods for working with F# `option` types in C#.
