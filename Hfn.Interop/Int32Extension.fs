@@ -1,4 +1,4 @@
-﻿namespace Hfn.Interoperation.Extensions
+﻿namespace Hfn.Interop.Extensions
 
 [<System.Runtime.CompilerServices.Extension>]
 module Int32Extension =

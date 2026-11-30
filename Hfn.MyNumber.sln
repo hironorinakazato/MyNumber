@@ -5,7 +5,7 @@ VisualStudioVersion = 25.0.1704.1
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "Hfn.MyNumber", "Hfn.MyNumber\Hfn.MyNumber.fsproj", "{A65C2446-0906-434C-8683-D95B35D7C6E8}"
 EndProject
-Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "Hfn.Interoperation", "Hfn.Interoperation\Hfn.Interoperation.fsproj", "{7392DBA4-E3D2-4A14-A275-EBFECE3F5581}"
+Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "Hfn.Interop", "Hfn.Interop\Hfn.Interop.fsproj", "{7392DBA4-E3D2-4A14-A275-EBFECE3F5581}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Hfn.MyNumber.CSharpTest", "Hfn.MyNumber.CSharpTest\Hfn.MyNumber.CSharpTest.csproj", "{4B26149C-9730-47F4-AD36-C76DEE92C987}"
 EndProject
