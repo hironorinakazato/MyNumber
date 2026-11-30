@@ -11,12 +11,6 @@ module MyNumber =
     [<Literal>]
     let private checkDigitExcludedLength = 11
 
-    [<RequireQualifiedAccess>]
-    type ValidationError =
-        | InvalidLength
-        | InvalidCharacters
-        | NullInput
-
     // Preallocated results so that calculateCheckDigit does not allocate on success.
     let private someCheckDigits = Array.init 10 Some
 
