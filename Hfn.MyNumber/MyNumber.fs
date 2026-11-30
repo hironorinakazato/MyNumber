@@ -5,7 +5,10 @@
 /// </summary>
 [<CompilationRepresentation(CompilationRepresentationFlags.ModuleSuffix)>]
 module MyNumber =
+    [<Literal>]
     let private checkDigitIncludedLength = 12
+
+    [<Literal>]
     let private checkDigitExcludedLength = 11
 
     [<RequireQualifiedAccess>]
@@ -14,36 +17,47 @@ module MyNumber =
         | InvalidCharacters
         | NullInput
 
-    let private validateNotNull (input: string) =
-        if isNull input then Error ValidationError.NullInput
-        else Ok input
+    // Preallocated results so that calculateCheckDigit does not allocate on success.
+    let private someCheckDigits = Array.init 10 Some
 
-    let private validateLength (expected: int) (input: string) =
-        if input.Length = expected then Ok input
-        else Error ValidationError.InvalidLength
+    // Numeric value of the character at index i ('0'-'9' -> 0-9; any other character -> outside 0-9).
+    let inline private digitAt (input: string) (i: int) = int input[i] - int '0'
 
-    let private validateCharacters (input: string) =
-        if input |> Seq.forall System.Char.IsAsciiDigit then Ok input
-        else Error ValidationError.InvalidCharacters
+    // Negative (sign bit set) if and only if d is outside 0-9.
+    let inline private outOfDigitRange (d: int) = d ||| (9 - d)
 
-    let private validateWithoutCheckDigit (input: string) : Result<string, ValidationError> =
-        input
-        |> validateNotNull
-        |> Result.bind (validateLength checkDigitExcludedLength)
-        |> Result.bind validateCharacters
+    // Computes the check digit of the first 11 characters of input.
+    // Returns -1 if any of them is not an ASCII digit.
+    // Assumes input is not null and has at least 11 characters.
+    // Weights per digit from the left are 6,5,4,3,2,7,6,5,4,3,2
+    // (i.e. 2,3,4,5,6,7,2,3,4,5,6 from the right).
+    let private computeCheckDigit (input: string) =
+        // Read the highest index first so that the JIT can drop the remaining bounds checks.
+        let d10 = digitAt input 10
+        let d0 = digitAt input 0
+        let d1 = digitAt input 1
+        let d2 = digitAt input 2
+        let d3 = digitAt input 3
+        let d4 = digitAt input 4
+        let d5 = digitAt input 5
+        let d6 = digitAt input 6
+        let d7 = digitAt input 7
+        let d8 = digitAt input 8
+        let d9 = digitAt input 9
 
-    let private validateWithCheckDigit (input: string) : Result<string, ValidationError> =
-        input
-        |> validateNotNull
-        |> Result.bind (validateLength checkDigitIncludedLength)
-        |> Result.bind validateCharacters
+        let invalid =
+            outOfDigitRange d0 ||| outOfDigitRange d1 ||| outOfDigitRange d2 ||| outOfDigitRange d3
+            ||| outOfDigitRange d4 ||| outOfDigitRange d5 ||| outOfDigitRange d6 ||| outOfDigitRange d7
+            ||| outOfDigitRange d8 ||| outOfDigitRange d9 ||| outOfDigitRange d10
 
-    // Assumes input is a validated 11-digit string
-    let private extractDigitsReversed (input: string) =
-        input
-        |> int64
-        |> Seq.unfold (fun x -> Some((%) x 10L, (/) x 10L))
-        |> Seq.take checkDigitExcludedLength
+        if invalid < 0 then
+            -1
+        else
+            let remainder =
+                (6 * d0 + 5 * d1 + 4 * d2 + 3 * d3 + 2 * d4 + 7 * d5
+                 + 6 * d6 + 5 * d7 + 4 * d8 + 3 * d9 + 2 * d10) % 11
+            // 11 - remainder is 10 or 11 when remainder is 1 or 0; the check digit is then 0.
+            if remainder <= 1 then 0 else 11 - remainder
 
     /// <summary>
     /// Calculates the check digit for a My Number (Japanese Individual Number).
@@ -51,16 +65,12 @@ module MyNumber =
     /// <param name="myNumberWithoutCheckDigit">A string representing the My Number without the check digit.</param>
     /// <returns>The calculated check digit (0-9) wrapped in Some, or None if the input is invalid.</returns>
     [<CompiledName("CalculateCheckDigit")>]
-    let calculateCheckDigit (myNumberWithoutCheckDigit: string) =
-        match validateWithoutCheckDigit myNumberWithoutCheckDigit with
-        | Error _ -> None
-        | Ok validInput ->
-            let source = extractDigitsReversed validInput
-            let weights = [2L; 3L; 4L; 5L; 6L; 7L; 2L; 3L; 4L; 5L; 6L;]
-            let result = (%) (source |> Seq.map2 (*) weights |> Seq.sum) 11L |> (-) 11L
-            if result < 10L then result else 0L
-            |> int
-            |> Some
+    let calculateCheckDigit (myNumberWithoutCheckDigit: string) : int option =
+        if isNull myNumberWithoutCheckDigit || myNumberWithoutCheckDigit.Length <> checkDigitExcludedLength then
+            None
+        else
+            let checkDigit = computeCheckDigit myNumberWithoutCheckDigit
+            if checkDigit < 0 then None else someCheckDigits[checkDigit]
 
     /// <summary>
     /// Determines whether the check digit of a My Number (Japanese Individual Number) is valid.
@@ -68,14 +78,10 @@ module MyNumber =
     /// <param name="myNumber">A string representing the My Number (Japanese Individual Number).</param>
     /// <returns>`true` if the check digit is valid; otherwise, `false`.</returns>
     [<CompiledName("IsValidCheckDigit")>]
-    let isValidCheckDigit (myNumber: string) =
-        match validateWithCheckDigit myNumber with
-        | Error _ -> false
-        | Ok valid ->
-            match calculateCheckDigit (valid[..checkDigitExcludedLength - 1]) with
-            | None -> false
-            | Some checkDigit ->
-                valid[checkDigitExcludedLength]
-                |> fun c -> int c - int '0'
-                |> (=) checkDigit
-
+    let isValidCheckDigit (myNumber: string) : bool =
+        if isNull myNumber || myNumber.Length <> checkDigitIncludedLength then
+            false
+        else
+            let checkDigit = computeCheckDigit myNumber
+            // A non-digit 12th character maps outside 0-9, so it never equals a valid check digit.
+            checkDigit >= 0 && digitAt myNumber checkDigitExcludedLength = checkDigit
