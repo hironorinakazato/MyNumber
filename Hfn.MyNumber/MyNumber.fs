@@ -23,7 +23,7 @@ module MyNumber =
         else Error ValidationError.InvalidLength
 
     let private validateCharacters (input: string) =
-        if input |> Seq.forall System.Char.IsDigit then Ok input
+        if input |> Seq.forall System.Char.IsAsciiDigit then Ok input
         else Error ValidationError.InvalidCharacters
 
     let private validateWithoutCheckDigit (input: string) : Result<string, ValidationError> =
