@@ -33,6 +33,12 @@ type MyNumberTest() =
         result <- calculateCheckDigit "12345678901."
         Assert.IsFalse(result.IsSome)
 
+        result <- calculateCheckDigit "１２３４５６７８９０１"
+        Assert.IsFalse(result.IsSome)
+
+        result <- calculateCheckDigit "1234567890１"
+        Assert.IsFalse(result.IsSome)
+
         result <- calculateCheckDigit ""
         Assert.IsFalse(result.IsSome)
 
@@ -80,6 +86,10 @@ type MyNumberTest() =
         Assert.IsFalse(isValidCheckDigit "-12345678901");
         Assert.IsFalse(isValidCheckDigit "12345678901.");
         Assert.IsFalse(isValidCheckDigit "12345678901");
+
+        Assert.IsFalse(isValidCheckDigit "１２３４５６７８９０１８");
+        Assert.IsFalse(isValidCheckDigit "1234567890１8");
+        Assert.IsFalse(isValidCheckDigit "12345678901８");
 
         Assert.IsFalse(isValidCheckDigit "");
         Assert.IsFalse(isValidCheckDigit null);
