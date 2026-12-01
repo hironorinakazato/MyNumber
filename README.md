@@ -35,7 +35,7 @@ let checkDigit = MyNumber.calculateCheckDigit "12345678901"
 // Returns: Some 8
 
 // Validate My Number with check digit
-let isValid = MyNumber.isValidCheckDigit "123456789018"
+let isValid = MyNumber.hasValidCheckDigit "123456789018"
 // Returns: true
 ```
 
@@ -54,7 +54,7 @@ if (checkDigit.IsSome())
 }
 
 // Validate My Number with check digit
-var isValid = MyNumberModule.IsValidCheckDigit("123456789018");
+var isValid = MyNumberModule.HasValidCheckDigit("123456789018");
 // Returns: true
 ```
 
@@ -82,7 +82,7 @@ dotnet test Hfn.MyNumber.CSharpTest/Hfn.MyNumber.CSharpTest.csproj
 ### Run specific test by category
 ```bash
 dotnet test --filter TestCategory=calculateCheckDigit
-dotnet test --filter TestCategory=isValidCheckDigit
+dotnet test --filter TestCategory=hasValidCheckDigit
 ```
 
 ## Architecture

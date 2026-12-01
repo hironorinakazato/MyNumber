@@ -29,7 +29,7 @@ module MyNumber =
     // behind a public member: the null and length checks are done by the callers.
     // Design note: returning `int voption` (named tryComputeCheckDigit) was also considered.
     // It produced identical results with zero allocations, but in a Release benchmark
-    // (~10M calls) calculateCheckDigit was about 1.5x and isValidCheckDigit about 1.2x slower
+    // (~10M calls) calculateCheckDigit was about 1.5x and hasValidCheckDigit about 1.2x slower
     // (roughly 1-2 ns per call), even when inlined. Since performance is the priority,
     // a plain int with -1 as the failure value is used instead.
     let private calculateCheckDigitCore (input: string) =
@@ -78,8 +78,8 @@ module MyNumber =
     /// </summary>
     /// <param name="myNumber">A string representing the My Number (Japanese Individual Number).</param>
     /// <returns>`true` if the check digit is valid; otherwise, `false`.</returns>
-    [<CompiledName("IsValidCheckDigit")>]
-    let isValidCheckDigit (myNumber: string) : bool =
+    [<CompiledName("HasValidCheckDigit")>]
+    let hasValidCheckDigit (myNumber: string) : bool =
         if isNull myNumber || myNumber.Length <> checkDigitIncludedLength then
             false
         else
